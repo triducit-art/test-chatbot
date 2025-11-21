@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nhập liệu bằng chữ - Tính mạch điện nhiều nhánh</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: #f0f2f5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 10px;
+    }
+
+    .designer {
+      text-align: center;
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 6px;
+      margin-bottom: 2px;
+    }
+
+    h1 {
+      font-size: 20px;
+      text-align: center;
+      margin: 4px 0 10px 0;
+    }
+
+    h2 {
+      font-size: 16px;
+      margin: 6px 0;
+    }
+
+    .card {
+      width: 100%;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    }
+
+    textarea,
+    input,
+    select {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      padding: 8px;
+      margin-top: 4px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+
+    textarea:focus,
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 999px;
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 2px;
+      margin-bottom: 6px;
+    }
+
+    button.secondary {
+      background: #16a34a;
+    }
+
+    button.small {
+      width: auto;
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+
+    button.danger {
+      background: #ef4444;
+    }
+
+    button.gray {
+      background: #6b7280;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: -6px;
+      margin-bottom: 6px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .branch-item {
+      padding: 8px 10px;
+      background: #eef2ff;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .result-box {
+      background: #dbeafe;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    @media (min-width: 900px) {
+      .field-row-3 {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 8px;
+      }
+    }
+
+    /* Ô nhập liệu lớn hơn */
+    #nlInput {
+      width: 100%;
+      min-height: 140px;
+      font-size: 16px;
+      padding: 12px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .nl-wrapper {
+      position: relative;
+    }
+
+    .nl-hint {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      color: #6b7280;
+      font-size: 14px;
+      line-height: 1.45;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    /* Popup gợi ý autocomplete */
+    .nl-suggestions {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      margin-top: 4px;
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      box-shadow: 0 8px 16px rgba(15, 23, 42, 0.18);
+      max-height: 180px;
+      overflow-y: auto;
+      font-size: 14px;
+      z-index: 20;
+      display: none;
+    }
+
+    .nl-suggestion-item {
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    .nl-suggestion-item:hover {
+      background: #e5f0ff;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="designer">Design by: Johnny Đức</div>
+    <h1>🔌 Nhập liệu bằng chữ – Tính mạch điện nhiều nhánh</h1>
+
+    <!-- 1. Ô NHẬP LIỆU BẰNG CHỮ + GỢI Ý + AUTOCOMPLETE -->
+    <div class="card">
+      <h2>1. Nhập mô tả nhánh mạch bằng chữ</h2>
+
+      <div class="nl-wrapper">
+        <textarea
+          id="nlInput"
+          rows="5"
+          oninput="handleInputHintAndSuggest()"
+          onblur="hideSuggestions()"
+          placeholder=""
+        ></textarea>
+
+        <div id="nlHint" class="nl-hint">
+          Ví dụ:<br />
+          • quạt trần phòng khách 1200W<br />
+          • điều hòa phòng ngủ 1800W<br />
+          • bình nóng lạnh nhà tắm<br />
+          • ổ cắm tầng 1 1000W<br /><br />
+          <i>Gợi ý sẽ tự ẩn khi bạn gõ và hiện lại khi xoá hết.</i>
+        </div>
+
+        <div id="nlSuggestions" class="nl-suggestions"></div>
+      </div>
+
+      <div class="hint">
+        Quy ước tự động:<br />
+        - Nếu mô tả có các từ:
+        <b
+          >quạt trần, quạt đảo, quạt treo tường, máy bơm, động cơ, máy giặt, máy
+          lạnh, điều hòa/điều hoà</b
+        >
+        ⇒ dùng <b>cosφ = 0,8</b> (tải có động cơ).<br />
+        - Các trường hợp khác ⇒ <b>cosφ = 1</b>.<br />
+        - Nếu không ghi đơn vị W/kW, số như <b>1200</b> sẽ được hiểu là
+        <b>1200 W</b>.<br />
+        - Nếu không ghi công suất mà chỉ ghi tên thiết bị (ví dụ "bình nóng
+        lạnh") ⇒ chương trình dùng công suất tham khảo.
+      </div>
+
+      <button onclick="parseNaturalText()">
+        ✏️ Phân tích & tự động thêm nhánh
+      </button>
+      <div id="nlStatus" class="hint" style="margin-top: 6px"></div>
+    </div>
+
+    <!-- 2. FORM THÔNG SỐ NHÁNH -->
+    <div class="card">
+      <h2>2. Thông số nhánh (nếu cần chỉnh tay)</h2>
+
+      <label>Tên nhánh</label>
+      <input id="b_name" placeholder="VD: Ổ cắm phòng khách" />
+
+      <div class="field-row-3">
+        <div>
+          <label>Công suất P (W)</label>
+          <input type="number" id="b_power" placeholder="VD: 1200" />
+        </div>
+        <div>
+          <label>Vật liệu dây</label>
+          <select id="b_mat">
+            <option value="cu">Dây đồng</option>
+            <option value="al">Dây nhôm</option>
+          </select>
+        </div>
+        <div>
+          <label>Điện áp U (V)</label>
+          <input type="number" id="b_voltage" value="220" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div>
+          <label>Loại tải (ảnh hưởng hệ số an toàn aptomat)</label>
+          <select id="b_load">
+            <option value="no-motor">Không động cơ</option>
+            <option value="motor">Có động cơ</option>
+          </select>
+        </div>
+        <div>
+          <label>cosφ (tự tính theo quy ước)</label>
+          <input
+            id="b_cos_display"
+            disabled
+            placeholder="Sẽ hiển thị 0.80 hoặc 1.00"
+          />
+        </div>
+      </div>
+
+      <button class="secondary" onclick="addBranch()">
+        ➕ Thêm nhánh (thủ công)
+      </button>
+      <div class="hint">
+        Thường bạn chỉ cần bước 1. Bước 2 dùng khi muốn chỉnh tên, công suất…
+        rồi bấm “Thêm nhánh (thủ công)”.
+      </div>
+    </div>
+
+    <!-- 3. DANH SÁCH NHÁNH + TÍNH TOÁN -->
+    <div class="card">
+      <h2>3. Danh sách nhánh</h2>
+      <div id="branchList" class="hint">
+        Chưa có nhánh nào. Hãy nhập mô tả bằng chữ ở bước 1.
+      </div>
+
+      <button onclick="calcAll()">
+        🧮 Tính dòng điện, dây & aptomat cho tất cả nhánh + mạch tổng
+      </button>
+      <button class="gray" onclick="resetBranches()">🔄 Xoá tất cả nhánh</button>
+
+      <div id="result" class="result-box" style="display: none"></div>
+    </div>
+  </div>
+
+  <script>
+    let branches = [];
+
+    // Danh sách thiết bị phổ biến + công suất THAM KHẢO
+    const DEVICE_CATALOG = [
+      { keywords: ["bình nóng lạnh", "binh nong lanh"], power: 2500 },
+      { keywords: ["tủ lạnh", "tu lanh"], power: 150 },
+      { keywords: ["quạt trần", "quat tran"], power: 120 },
+      { keywords: ["quạt treo tường", "quat treo tuong"], power: 80 },
+      { keywords: ["quạt đảo", "quat dao"], power: 80 },
+      { keywords: ["quạt cây", "quat cay"], power: 75 },
+      { keywords: ["máy bơm", "may bom"], power: 750 },
+      { keywords: ["máy giặt", "may giat"], power: 500 },
+      { keywords: ["máy lạnh 1hp", "may lanh 1hp"], power: 750 },
+      {
+        keywords: ["máy lạnh", "may lanh", "điều hòa", "điều hoà", "dieu hoa"],
+        power: 3000,
+      },
+      { keywords: ["bóng đèn led", "bong den led"], power: 18 },
+      {
+        keywords: [
+          "đuôi đèn",
+          "bóng đèn",
+          "bong den",
+          "đèn huỳnh quang",
+          "den huynh quang",
+        ],
+        power: 40,
+      },
+      { keywords: ["tivi", "tv"], power: 100 },
+      { keywords: ["máy tính bàn", "may tinh ban"], power: 200 },
+      { keywords: ["máy tính", "may tinh", "laptop"], power: 90 },
+      { keywords: ["bếp điện", "bep dien"], power: 1500 },
+      { keywords: ["nồi cơm", "noi com"], power: 700 },
+      { keywords: ["ấm siêu tốc", "am sieu toc"], power: 1500 },
+    ];
+
+    // Gợi ý autocomplete
+    const SUGGESTION_TEMPLATES = [
+      "quạt trần phòng khách 1200W",
+      "quạt treo tường phòng ngủ 80W",
+      "quạt đảo phòng khách 100W",
+      "điều hòa phòng ngủ 1800W",
+      "điều hòa 9000 BTU",
+      "bình nóng lạnh nhà tắm",
+      "tủ lạnh 150W",
+      "ổ cắm tầng 1 1000W",
+      "dãy đèn led phòng khách 300W",
+      "bếp điện 1500W",
+      "máy giặt 500W",
+    ];
+
+    function showStatus(text) {
+      document.getElementById("nlStatus").innerText = text;
+    }
+
+    // Hiển thị/ẩn hint + cập nhật gợi ý
+    function handleInputHintAndSuggest() {
+      const box = document.getElementById("nlInput");
+      const hint = document.getElementById("nlHint");
+
+      if (box.value.trim().length === 0) {
+        hint.style.display = "block";
+      } else {
+        hint.style.display = "none";
+      }
+
+      updateSuggestions();
+    }
+
+    function hideSuggestions() {
+      const sugBox = document.getElementById("nlSuggestions");
+      if (sugBox) {
+        sugBox.style.display = "none";
+        sugBox.innerHTML = "";
+      }
+    }
+
+    function updateSuggestions() {
+      const box = document.getElementById("nlInput");
+      const sugBox = document.getElementById("nlSuggestions");
+      const text = box.value.toLowerCase();
+
+      if (!text.trim()) {
+        hideSuggestions();
+        return;
+      }
+
+      const parts = text.split(/\s+/);
+      const lastWord = parts[parts.length - 1];
+
+      if (!lastWord || lastWord.length < 2) {
+        hideSuggestions();
+        return;
+      }
+
+      const matches = SUGGESTION_TEMPLATES.filter((s) =>
+        s.toLowerCase().includes(lastWord)
+      ).slice(0, 5);
+
+      if (matches.length === 0) {
+        hideSuggestions();
+        return;
+      }
+
+      sugBox.innerHTML = "";
+      matches.forEach((m) => {
+        const item = document.createElement("div");
+        item.className = "nl-suggestion-item";
+        item.textContent = m;
+        item.onclick = () => applySuggestion(m);
+        sugBox.appendChild(item);
+      });
+      sugBox.style.display = "block";
+    }
+
+    function applySuggestion(text) {
+      const box = document.getElementById("nlInput");
+      const current = box.value;
+      const trimmed = current.trim();
+
+      if (!trimmed) {
+        box.value = text;
+      } else {
+        const sep = /\s$/.test(current) ? "" : " ";
+        box.value = current + sep + text;
+      }
+
+      box.focus();
+      handleInputHintAndSuggest();
+    }
+
+    // Suy luận cosφ (0.8 cho nhóm motor, 1.0 cho còn lại) + loại tải
+    function inferCosAndLoadFromString(str) {
+      const s = (str || "").toLowerCase();
+
+      const keywordsMotorCos08 = [
+        "quạt trần",
+        "quat tran",
+        "quạt đảo",
+        "quat dao",
+        "quạt treo tường",
+        "quat treo tuong",
+        "máy bơm",
+        "may bom",
+        "động cơ",
+        "dong co",
+        "máy giặt",
+        "may giat",
+        "máy lạnh",
+        "may lanh",
+        "điều hòa",
+        "điều hoà",
+        "dieu hoa",
+      ];
+
+      for (const kw of keywordsMotorCos08) {
+        if (s.includes(kw)) {
+          return { cos: 0.8, load: "motor" };
+        }
+      }
+      return { cos: 1.0, load: null };
+    }
+
+    // Tìm công suất từ chuỗi
+    function detectPower(textLower, textRaw) {
+      let P = null;
+      let source = null;
+
+      // 1) Số + đơn vị W/kW
+      let m = textRaw.match(/(\d+(?:[.,]\d+)?)\s*(kw|kva|w|watt)/i);
+      if (m) {
+        let value = parseFloat(m[1].replace(",", "."));
+        const unit = m[2].toLowerCase();
+        if (unit.startsWith("kw") || unit === "kva") {
+          value = value * 1000;
+        }
+        P = value;
+        source = "unit";
+        return { P, source };
+      }
+
+      // 2) BTU -> W
+      let btu = textRaw.match(/(\d+(?:[.,]\d+)?)\s*btu/i);
+      if (btu) {
+        let value = parseFloat(btu[1].replace(",", "."));
+        P = value * 0.293;
+        source = "btu";
+        return { P, source };
+      }
+
+      // 3) Số trần -> W
+      let numOnly = textRaw.match(/(\d+(?:[.,]\d+)?)/);
+      if (numOnly) {
+        let value = parseFloat(numOnly[1].replace(",", "."));
+        P = value;
+        source = "plain-number";
+        return { P, source };
+      }
+
+      // 4) Dùng danh mục thiết bị
+      const defP = getDefaultPowerFromDevice(textLower);
+      if (defP != null) {
+        P = defP;
+        source = "device-default";
+        return { P, source };
+      }
+
+      return { P: null, source: null };
+    }
+
+    function getDefaultPowerFromDevice(textLower) {
+      for (const item of DEVICE_CATALOG) {
+        for (const kw of item.keywords) {
+          if (textLower.includes(kw)) {
+            return item.power;
+          }
+        }
+      }
+      return null;
+    }
+
+    // Phân tích câu chữ -> điền form + tự động thêm nhánh
+    function parseNaturalText() {
+      const raw = document.getElementById("nlInput").value.trim();
+      if (!raw) {
+        showStatus("⚠️ Bạn chưa nhập nội dung mô tả.");
+        return;
+      }
+
+      hideSuggestions(); // tắt popup khi đã nhập xong & bấm phân tích
+
+      const textLower = raw.toLowerCase();
+
+      // 1. Tìm công suất
+      const powerInfo = detectPower(textLower, raw);
+      const power = powerInfo.P;
+      const powerSource = powerInfo.source;
+
+      // 2. Suy luận cosφ & loại tải
+      const inferred = inferCosAndLoadFromString(textLower);
+      let cosphi = inferred.cos;
+      let loadInfer = inferred.load;
+
+      // 3. Vật liệu dây
+      let mat = "cu";
+      if (textLower.includes("nhôm")) {
+        mat = "al";
+      } else if (textLower.includes("đồng")) {
+        mat = "cu";
+      }
+
+      // 4. Tên nhánh
+      let name = "";
+      let powerUnitMatch = raw.match(
+        /(\d+(?:[.,]\d+)?)\s*(kw|kva|w|watt|btu)/i
+      );
+      if (powerUnitMatch) {
+        let idx = raw.toLowerCase().indexOf(powerUnitMatch[0].toLowerCase());
+        name = raw.slice(0, idx).trim();
+      } else {
+        name = raw;
+      }
+      if (!name) {
+        name = "Nhánh " + (branches.length + 1);
+      }
+
+      // Điền form
+      document.getElementById("b_name").value = name;
+      if (power) {
+        document.getElementById("b_power").value = power.toFixed(0);
+      }
+      document.getElementById("b_mat").value = mat;
+      document.getElementById("b_cos_display").value = cosphi.toFixed(2);
+      document.getElementById("b_load").value =
+        loadInfer === "motor" ? "motor" : "no-motor";
+
+      // Tự động thêm nhánh nếu có tên + P
+      if (name && power) {
+        addBranch(true, cosphi, loadInfer);
+
+        let note = "P ≈ " + power.toFixed(0) + " W";
+        if (powerSource === "btu") {
+          note += " (từ BTU quy đổi sang W, xấp xỉ)";
+        } else if (powerSource === "plain-number") {
+          note += " (số không có đơn vị, hiểu là W)";
+        } else if (powerSource === "device-default") {
+          note += " (mặc định theo loại thiết bị)";
+        }
+
+        showStatus(
+          "✅ Đã phân tích & tự động thêm nhánh: \"" +
+            name +
+            "\" – " +
+            note +
+            ", cosφ = " +
+            cosphi.toFixed(2) +
+            "."
+        );
+      } else {
+        showStatus(
+          "⚠️ Đã phân tích một phần. Hệ thống không đủ dữ liệu để tự thêm nhánh. Vui lòng kiểm tra lại form và bấm “Thêm nhánh (thủ công)”."
+        );
+      }
+    }
+
+    // Thêm nhánh từ form; auto=true: gọi từ parseNaturalText
+    function addBranch(auto = false, cosOverride = null, loadOverride = null) {
+      let n = document.getElementById("b_name").value.trim();
+      let p = parseFloat(document.getElementById("b_power").value);
+      let mat = document.getElementById("b_mat").value;
+      let loadSelect = document.getElementById("b_load").value;
+      let U = parseFloat(document.getElementById("b_voltage").value) || 220;
+
+      if (!n || !p) {
+        if (!auto) {
+          alert("Cần có đủ TÊN NHÁNH và P (W).");
+        }
+        return;
+      }
+
+      // Nếu không có cosOverride, suy luận lại từ tên nhánh
+      let inferred = inferCosAndLoadFromString(n);
+      let cosVal =
+        cosOverride != null
+          ? cosOverride
+          : inferred && inferred.cos
+          ? inferred.cos
+          : 1.0;
+
+      // Loại tải
+      let loadVal =
+        loadOverride || (inferred && inferred.load ? inferred.load : loadSelect);
+
+      document.getElementById("b_cos_display").value = cosVal.toFixed(2);
+      document.getElementById("b_load").value = loadVal;
+
+      branches.push({
+        name: n,
+        P: p,
+        cos: cosVal,
+        mat: mat,
+        load: loadVal,
+        U: U,
+      });
+
+      renderList();
+
+      if (!auto) {
+        showStatus(
+          '✅ Đã thêm nhánh "' +
+            n +
+            '" (P = ' +
+            p.toFixed(0) +
+            " W, cosφ = " +
+            cosVal.toFixed(2) +
+            ")."
+        );
+      }
+    }
+
+    function renderList() {
+      const box = document.getElementById("branchList");
+      if (branches.length === 0) {
+        box.innerHTML =
+          '<span class="hint">Chưa có nhánh nào. Hãy nhập mô tả và thêm nhánh.</span>';
+        return;
+      }
+
+      box.innerHTML = "";
+      branches.forEach((b, i) => {
+        const item = document.createElement("div");
+        item.className = "branch-item";
+        item.innerHTML =
+          `<b>${b.name}</b><br>` +
+          `P = ${b.P} W, cosφ = ${b.cos.toFixed(2)}, U = ${b.U} V<br>` +
+          `${b.load === "motor" ? "Tải có động cơ" : "Tải không động cơ"} – ` +
+          `${b.mat === "cu" ? "Dây đồng" : "Dây nhôm"}<br>` +
+          `<button class="small danger" onclick="delBranch(${i})">Xoá nhánh</button>`;
+        box.appendChild(item);
+      });
+    }
+
+    function delBranch(i) {
+      branches.splice(i, 1);
+      renderList();
+    }
+
+    function resetBranches() {
+      if (!confirm("Bạn có chắc muốn xoá TẤT CẢ các nhánh đã nhập?")) return;
+      branches = [];
+      renderList();
+      const box = document.getElementById("result");
+      box.style.display = "none";
+      box.innerHTML = "";
+      showStatus("🔄 Đã xoá toàn bộ danh sách nhánh.");
+    }
+
+    function calcAll() {
+      if (branches.length === 0) {
+        alert("Bạn chưa thêm nhánh nào.");
+        return;
+      }
+
+      let html = "<h3>📌 Kết quả từng nhánh</h3>";
+      let totalP = 0;
+      let totalI = 0;
+
+      branches.forEach((b) => {
+        const U = b.U || 220;
+        const cos = b.cos || 1;
+        const I = b.P / (U * cos);
+
+        // Mật độ dòng J tham khảo: đồng 6 A/mm², nhôm 4 A/mm²
+        const J = b.mat === "cu" ? 6 : 4;
+        const S = I / J;
+        const Sstd = chooseStd(S);
+
+        // Hệ số an toàn aptomat
+        const hat = b.load === "motor" ? 2.0 : 1.25;
+        const Idm = I * hat;
+        const MCB = chooseMCB(Idm);
+
+        html +=
+          `<div style="margin-bottom:8px;">` +
+          `<b>${b.name}</b><br>` +
+          `P = ${b.P} W, cosφ = ${cos.toFixed(2)}, U = ${U} V → <b>I ≈ ${I.toFixed(
+            2
+          )} A</b><br>` +
+          `Tiết diện yêu cầu S = I / J ≈ ${S.toFixed(
+            2
+          )} mm² → chọn dây <b>${Sstd} mm²</b><br>` +
+          `Aptomat nhánh: I<sub>đm</sub> = I·h<sub>at</sub> ≈ ${Idm.toFixed(
+            2
+          )} A → chọn khoảng <b>${MCB} A</b>` +
+          `</div>`;
+
+        totalP += b.P;
+        totalI += I;
+      });
+
+      // Mạch tổng (giả sử dây tổng là dây đồng)
+      const J_tong = 6;
+      const S_tong = totalI / J_tong;
+      const Sstd_tong = chooseStd(S_tong);
+      const MCB_tong = chooseMCB(totalI * 1.25);
+
+      html +=
+        `<h3>🔰 Mạch tổng</h3>` +
+        `Tổng công suất: <b>${totalP.toFixed(0)} W</b><br>` +
+        `Tổng dòng: <b>${totalI.toFixed(2)} A</b><br>` +
+        `Dây tổng yêu cầu S ≈ ${S_tong.toFixed(
+          2
+        )} mm² → nên chọn dây khoảng <b>${Sstd_tong} mm²</b><br>` +
+        `Aptomat tổng đề xuất ≈ <b>${MCB_tong} A</b>`;
+
+      const box = document.getElementById("result");
+      box.style.display = "block";
+      box.innerHTML = html;
+    }
+
+    function chooseStd(S) {
+      const std = [0.5, 0.75, 1, 1.5, 2, 2.5, 4, 6, 10, 16, 25, 35];
+      for (const x of std) {
+        if (x >= S) return x;
+      }
+      return std[std.length - 1];
+    }
+
+    function chooseMCB(I) {
+      const list = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100];
+      for (const x of list) {
+        if (x >= I) return x;
+      }
+      return list[list.length - 1];
+    }
+
+    // Khi tải trang, bật hint
+    window.onload = () => {
+      handleInputHintAndSuggest();
+    };
+  </script>
+</body>
+</html>
