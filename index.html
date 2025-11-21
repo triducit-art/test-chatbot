@@ -197,7 +197,7 @@
 <body>
   <div class="container">
     <div class="designer">Design by: Johnny Đức</div>
-    <h1>🔌 Nhập liệu bằng chữ – Tính mạch điện nhiều nhánh</h1>
+    <h1>🔌 ChatBot - Tính toán thông số mạch điện gia đình</h1>
 
     <!-- 1. Ô NHẬP LIỆU BẰNG CHỮ + GỢI Ý + AUTOCOMPLETE -->
     <div class="card">
@@ -216,9 +216,7 @@
           Ví dụ:<br />
           • quạt trần phòng khách 1200W<br />
           • điều hòa phòng ngủ 1800W<br />
-          • bình nóng lạnh nhà tắm<br />
-          • ổ cắm tầng 1 1000W<br /><br />
-          <i>Gợi ý sẽ tự ẩn khi bạn gõ và hiện lại khi xoá hết.</i>
+          • bình nóng lạnh nhà tắm<br />      
         </div>
 
         <div id="nlSuggestions" class="nl-suggestions"></div>
@@ -228,8 +226,7 @@
         Quy ước tự động:<br />
         - Nếu mô tả có các từ:
         <b
-          >quạt trần, quạt đảo, quạt treo tường, máy bơm, động cơ, máy giặt, máy
-          lạnh, điều hòa/điều hoà</b
+          >quạt trần, quạt đảo, quạt treo tường, máy bơm, động cơ, máy giặt, máy lạnh, điều hòa</b
         >
         ⇒ dùng <b>cosφ = 0,8</b> (tải có động cơ).<br />
         - Các trường hợp khác ⇒ <b>cosφ = 1</b>.<br />
@@ -247,7 +244,7 @@
 
     <!-- 2. FORM THÔNG SỐ NHÁNH -->
     <div class="card">
-      <h2>2. Thông số nhánh (nếu cần chỉnh tay)</h2>
+      <h2>2. Thông số nhánh</h2>
 
       <label>Tên nhánh</label>
       <input id="b_name" placeholder="VD: Ổ cắm phòng khách" />
@@ -272,7 +269,7 @@
 
       <div class="field-row">
         <div>
-          <label>Loại tải (ảnh hưởng hệ số an toàn aptomat)</label>
+          <label>Loại tải </label>
           <select id="b_load">
             <option value="no-motor">Không động cơ</option>
             <option value="motor">Có động cơ</option>
@@ -305,7 +302,7 @@
       </div>
 
       <button onclick="calcAll()">
-        🧮 Tính dòng điện, dây & aptomat cho tất cả nhánh + mạch tổng
+        🧮 Tính dòng điện, tiết diện dây & aptomat cho tất cả nhánh + mạch tổng
       </button>
       <button class="gray" onclick="resetBranches()">🔄 Xoá tất cả nhánh</button>
 
@@ -775,7 +772,7 @@
     }
 
     function chooseStd(S) {
-      const std = [0.5, 0.75, 1, 1.5, 2, 2.5, 4, 6, 10, 16, 25, 35];
+      const std = [0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 6, 10];
       for (const x of std) {
         if (x >= S) return x;
       }
